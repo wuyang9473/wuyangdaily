@@ -610,75 +610,75 @@ scriptConfig:
     - type: gojajs
       name: "Netflix"
       rank: 1
-      content: resources/scripts/builtin/netflix.js
+      content: /app/data/netflix.js
     - type: gojajs
       name: "Youtube"
       rank: 2
-      content: "resources/scripts/builtin/youtube.js"
+      content: "/app/data/youtube.js"
     - type: gojajs
       name: "Disney+"
       rank: 3
-      content: "resources/scripts/builtin/disney+.js"
+      content: "/app/data/disney+.js"
     - type: gojajs
       name: "OpenAI"
       rank: 4
-      content: "resources/scripts/builtin/openai.js"
+      content: "/app/data/openai.js"
     - type: gojajs
       name: "Tiktok"
       rank: 5
-      content: "resources/scripts/builtin/tiktok.js"
+      content: "/app/data/tiktok.js"
     - type: gojajs
       name: "Spotify"
       rank: 6
-      content: "resources/scripts/builtin/spotify.js"
+      content: "/app/data/spotify.js"
     - type: gojajs
       name: "维基百科"
       rank: 7
-      content: "resources/scripts/builtin/wikipedia.js"
+      content: "/app/data/wikipedia.js"
     - type: gojajs
       name: "Copilot"
       rank: 8
-      content: "resources/scripts/builtin/copilot.js"
+      content: "/app/data/copilot.js"
     - type: gojajs
       name: "Bilibili"
       rank: 9
-      content: "resources/scripts/builtin/bilibili.js"
+      content: "/app/data/bilibili.js"
     - type: gojajs
       name: "Viu"
       rank: 10
-      content: "resources/scripts/builtin/viu.js"
+      content: "/app/data/viu.js"
     - type: gojajs
       name: "Gemini"
       rank: 11
-      content: "resources/scripts/builtin/gemini.js"
+      content: "/app/data/gemini.js"
     - type: gojajs
       name: "Claude"
       rank: 12
-      content: "resources/scripts/builtin/Claude.js"
+      content: "/app/data/Claude.js"
     - type: gojajs
       name: "iQIYI"
       rank: 13
-      content: "resources/scripts/builtin/iqiyi.js"
+      content: "/app/data/iqiyi.js"
     - type: gojajs
       name: "Steam"
       rank: 14
-      content: "resources/scripts/builtin/steam.js"
+      content: "/app/data/steam.js"
     - type: gojajs
       name: "Primevideo"
       rank: 15
-      content: "resources/scripts/builtin/primevideo.js"
+      content: "/app/data/primevideo.js"
     - type: gojajs
       name: "SSH"
       rank: 16
-      content: "resources/scripts/builtin/ssh22.js"
+      content: "/app/data/ssh22.js"
     - type: gojajs
       name: "IP风险"
       rank: 17
-      content: "resources/scripts/builtin/iprisk.js"
+      content: "/app/data/iprisk.js"
     - type: gojajs
       name: "DNS区域"
       rank: 18
-      content: "resources/scripts/builtin/dns.js"
+      content: "/app/data/dns.js"
     - type: gofunc
       name: "TEST_PING_PACKET_LOSS"
       rank: 19
@@ -686,11 +686,11 @@ scriptConfig:
     - type: gojajs
       name: "IP质量"
       rank: 20
-      content: "resources/scripts/builtin/ipquality.js"
+      content: "/app/data/ipquality.js"
     - type: gojajs
       name: "IP评分"
       rank: 21
-      content: "resources/scripts/builtin/ipscore.js"
+      content: "/app/data/ipscore.js"
 slaveConfig: # 后端配置
   healthCheck: # checkslave 后端健康检查配置
     numSamples: 10 # TCP samples per backend.
@@ -726,10 +726,6 @@ slaveConfig: # 后端配置
       buildtoken: "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN" # 默认编译token  如果你不知道在做什么，请写此默认值
       comment: "本地MS后端" # 后端备注，显示在bot页面的
       hidden: false # 是否隐藏此后端
-      # 以下5项用于反向连接（msr-v1）：后端在 NAT 后面时，由后端主动访问 koipy。
-      # 启动后端时需要加 -connect，指向本机可被后端访问到的地址，例如：
-      #   miaospeed server -connect wss://your-koipy-host:8766/reverse -token "密码"
-      # 反向连接没有 IP 白名单，token 就是唯一的门禁，所以监听在公网时请务必开启 reverseTLS。
       reverse: false # 是否启用反向连接，默认false；开启后该后端不再需要address/path，也不需要能被koipy访问
       reverseListen: "" # 反向监听地址，格式 host:port，例如 "127.0.0.1:8766"；留空则用默认127.0.0.1:8766（只监听本机，后端不在本机时必须填 0.0.0.0 或本机可达的地址）。每个反向后端必须用独立端口，否则启动时按后端逐个报冲突
       reverseTLS: false # 反向监听是否启用TLS；开启后必须填 reverseCertFile，且证书要被后端主机信任（后端不会跳过证书校验）
@@ -764,37 +760,12 @@ rules:
 subconverter: # 订阅转换对接配置，可以把base64格式转换bot测试需要的Clash格式
   enable: true # 是否启用
   mode: substore # 可选 subconverter / substore / builtin，用于选择转换后端时自动推断端口，使用builtin代表用的内部自带的转换（实验性）
-  # subconverter 功能详情：https://github.com/tindy2013/subconverter
-  # sub-store 功能详情：https://github.com/sub-store-org/Sub-Store
-  # 本地内部转换器（实验性支持）：mode 填 builtin，不需要额外后端进程
   template:
     backend: "http://$Host:$Port/download/sub?target=$Target&url=$EncodedURL"
-    # sub-store 模板样例: "http://$Host:$Port/download/sub?target=$Target&url=$EncodedURL&fakeSub=true"
-    # 协议兼容性提示：
-    #   subconverter 对 anytls:// 等新协议可能直接丢弃（返回空 proxies）
-    #   sub-store 对 anytls:// 可用，建议 target=ClashMeta
-    # 占位符说明（推荐在 query 参数里使用 Encoded 版本）：
-    #   $URL / $EncodedURL: 原始订阅链接 / URL编码后的订阅链接
-    #   [强提醒] 当链接作为 query 参数值传递时（如 ...&url=XXX），请使用 $EncodedURL
-    #            若误用 $URL，内层链接中的 ? & # % + 等字符会破坏外层参数解析，导致链接截断或失效
-    #            示例：...&url=$EncodedURL  (推荐)
-    #            示例：...&url=$URL         (仅在你确认无特殊字符时才可用，不推荐)
-    #   $Content / $EncodedContent: 与 URL 同义，兼容部分后端(sub-store)参数名
-    #   $Host / $Port / $Scheme: 后端地址参数（来自 defaults）
-    #   $Target: 转换目标（来自 defaults.target）
-    #   $Mode: 当前 mode 值（subconverter、substore 或本地转换器模式）
-    #   $Key / $EncodedKey: 读取 defaults.<Key> 的原值/编码值，键名大小写不敏感
-    # 例如 defaults 里写 ua: clash-verge，可在模板里用 $UA 或 $EncodedUA
   defaults:
     host: 127.0.0.1
     port: 3000
     target: ClashMeta
-    # 可选：host/port/scheme 以及你自定义的任意键
-    # 默认值规则：
-    #   host 默认 127.0.0.1
-    #   port 默认 25500；如果模板包含 /download/sub，默认端口会推断为 3000
-    #   scheme 默认取 template.backend 的 scheme；模板没写 scheme 时回落到 http
-    #   target 默认 clash；若 mode=substore 或模板包含 /download/sub，默认 ClashMeta
 #callbacks: # http回调功能支持
 #  onMessage: http://127.0.0.1:8080/onMessage # 回调地址，bot收到消息时,会向此地址发送POST请求，使用方法请看文档
 #  onPreSend: http://127.0.0.1:8080/onPreSend # 回调地址，bot处理所有任务的前置动作后（比如选定后端、选定规则等），会向此地址发送POST请求，来完成一些操作，使用方法请看文档
