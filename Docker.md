@@ -568,7 +568,7 @@ image:
   endColorsSwitch: false
   font: ./resources/alibaba-Regular.otf #字体路径
   invert: false # 是否将图片取反色，与透明度模式不兼容，开启此项透明度将失效
-  save: true # 是否保存图片到本地，设置为false时，图片将不会保存到本地，默认保存到本地备份(true)
+  save: false # 是否保存图片到本地，设置为false时，图片将不会保存到本地，默认保存到本地备份(true)
   pixelThreshold: 2500x3500 # 图片像素阈值，超过阈值则发送原图，否则发送压缩图片，发送压缩图有助于让TG客户端自动下载图片以提升视觉体验。格式：宽的像素x高的像素，例如：2500x3500
   title: 节点测速机器人 # 绘图标题
   logo: true # 是否在绘图的类型中显示协议相关的logo
