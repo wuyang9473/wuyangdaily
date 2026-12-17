@@ -289,6 +289,7 @@ docker run -d \
   --name sub-store \
   -v ~/sub-store:/opt/app/data \
   -e SUB_STORE_FRONTEND_BACKEND_PATH=/12345678 \
+  -e SUB_STORE_CORS_ALLOWED_ORIGINS='*' \
   --network=host \
   --restart=always \
   xream/sub-store:latest
