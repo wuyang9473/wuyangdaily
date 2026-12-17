@@ -366,7 +366,6 @@ admin: # 管理员，可以不填，不填删掉。首次启动自动设置管�
 - 12345678
 network: # 网络配置
   httpProxy: "http://127.0.0.1:7890" # http代理，如果设置的话，bot会用这个拉取订阅
-  socks5Proxy: "socks5://127.0.0.1:7891" # socks5代理， bot的代理在下面bot那一栏填
   userAgent: "ClashMetaForAndroid/2.8.9.Meta Mihomo/0.16" # UA设置，影响订阅获取
 subscription: # 订阅获取相关配置
   age: # age 加密订阅解密配置，仅支持 age X25519 ASCII armor 格式；不依赖额外二进制
@@ -393,7 +392,7 @@ bot:
   proxy: socks5://127.0.0.1:7891 # bot的代理设置，推荐socks5代理，http代理也可以，目前仅支持这两种代理
   ipv6: false #是否使用ipv6连接
   antiGroup: true # 是否开启防拉群模式，默认false
-  strictMode: true # 严格模式，在此模式下，bot的所有按钮只能触发消息对话的那个人点，否则是全体用户权限均可点击。默认false
+  strictMode: true # 严格模式，在此模式下，bot的所有按钮只能触发消息对话的那个人点，否则是全体用户权限均可点击。默认false 。此外，严格模式还被用于检查不支持的代理类型，如果你发现测不了新的代理协议，那就是这个起作用，等待开发者将新的代理协议加入内部名单
   bypassMode: false # 是否将bot设置为旁路模式，设置为旁路模式后，bot原本内置的所有指令都将失效。取而代之仅生效下面bot.commands配置的指令。关于旁路模式有什么用，请查阅在线文档。
   parseMode: MARKDOWN # bot的文本解析模式，可选值如下： [DEFAULT, MARKDOWN, HTML, DISABLED]
   inviteGroup: [-12345678] # invite指令权限覆写群组白名单，写上对应群组id，那个群所有人都将可以使用/invite指令，默认只能用户权限使用。 群组id以-100开头
@@ -402,7 +401,24 @@ bot:
   inviteBlacklistURL: [] # 邀请测试里禁止测试的URL链接远程更新地址，多个用逗号隔开。样例： https://raw.githubusercontent.com/koipy-org/koihub/master/proxypool_url.txt
   inviteBlacklistDomain: [] # 邀请测试里禁止测试包含的域名远程更新地址，多个用逗号隔开。样例：https://raw.githubusercontent.com/koipy-org/koihub/master/proxypool_domain.txt
   autoResetCommands: false # 是否自动重置bot指令，默认false。开启后，每次启动时会清除原来固定在TG前端的指令
+  commands: # bot的指令设置
+    # invite按钮说明：1. 当name为某个invite内置按钮名且enable=false时，会同时禁用对应指令和invite按钮
+    # 2. 当name为某个invite内置按钮名、enable=true且attachToInvite=false时，仅隐藏invite按钮
+    # 3. enable=true、attachToInvite=true时，非空text会修改按钮文本，rule可指定invite使用的测试规则
+    # invite内置按钮名称：['test', 'analyze', 'speed', 'full', 'ping', 'udptype', 'uspeed']，其中拓扑按钮使用analyze
+    - name: "ping" # 指令名称
+      title: "PING测试" # 绘图时任务标题
+      enable: true # 是否启用该指令， 默认true。未启用时，无法使用该指令。
+      rule: "ping" # 将该指令升级为测试指令，写对应的规则名，会读取你配置好的规则，读取不到则判定该指令为普通指令，而非测试指令。普通指令相当于 /help /version 这些，等于仅修改描述文本，而无实际测试功能
+      pin: true # 是否固定指令，固定指令后会始终显示在TG客户端的指令列表中，默认false
+      text: "" # 指令的提示文本，默认空时自动使用name的值
+      attachToInvite: true # 是否显示在invite按钮中，默认true；内置按钮设为false时仅隐藏按钮，不禁用对应指令
+    - name: "nf"
+      rule: "nf"
+      enable: true
+      pin: false # 不固定指令时，相当于隐藏指令，只有你自己知道
 image:
+  cornerRadius: 24 # Set to zero for square corners.
   speedFormat: "byte/decimal" # 速度结果绘图格式，共有以下可用值： ["byte/binary", "byte/decimal", "bit/binary", "bit/decimal"] 具体解释请查看文档
   color: # 颜色配置
     background: # 背景颜色
@@ -436,18 +452,6 @@ image:
         label: 0
         name: ''
         value: '#ffffff'
-      speedTitle: # 速度图标题栏颜色
-        alpha: 255
-        end-color: '#ffffff'
-        label: 0
-        name: ''
-        value: '#EAEAEA'
-      topoTitle: # 拓扑图标题栏颜色
-        alpha: 255
-        end-color: '#ffffff'
-        label: 0
-        name: ''
-        value: '#EAEAEA'
     delay: # 延迟配色
     - label: 1 # 延迟的值， >1 就采用这个颜色 单位ms
       name: '1'
@@ -579,7 +583,6 @@ image:
     source: TwemojiLocalSource
   endColorsSwitch: false
   font: ./resources/alibaba-Regular.otf #字体路径
-  speedEndColorSwitch: false # 是否开启渐变色
   invert: false # 是否将图片取反色，与透明度模式不兼容，开启此项透明度将失效
   save: true # 是否保存图片到本地，设置为false时，图片将不会保存到本地，默认保存到本地备份(true)
   pixelThreshold: 2500x3500 # 图片像素阈值，超过阈值则发送原图，否则发送压缩图片，发送压缩图有助于让TG客户端自动下载图片以提升视觉体验。格式：宽的像素x高的像素，例如：2500x3500
@@ -706,7 +709,15 @@ scriptConfig:
       content: "resources/scripts/builtin/ipscore.js"
 slaveConfig: # 后端配置
   healthCheck: # checkslave 后端健康检查配置
-    numSamples: 10 # 健康检查样本数量，单位整数次数，默认采样10次PING测试数据
+    numSamples: 10 # TCP samples per backend.
+    concurrency: 16 # Maximum number of concurrent checks.
+    sampleInterval: 100 # Time between TCP samples in milliseconds.
+    connectTimeout: 3000 # TCP and WebSocket connection timeout in milliseconds.
+    pingTimeout: 10000 # Ping response timeout in milliseconds.
+    pingRetries: 1 # Retry transient failures with reduced concurrency.
+    maxConsecutiveFailures: 3 # Stop TCP sampling after this many consecutive failures.
+    cacheTime: 60 # Cache lifetime in seconds, or zero to disable caching and hiding.
+    failureThreshold: 2 # Consecutive failed rounds before hiding a backend.
     showStatusStyle: "default" # 在后端选择页面展示状态的样式，共有以下可用值： ["emoji", "number", "default"]，分别代表：展示emoji、展示延迟、不展示，默认default不展示
     autoHideOnFailure: false # 健康检查失败时是否自动隐藏后端，默认false。
   showID: true # 是否在选择后端页面展示slaveid
@@ -715,16 +726,15 @@ slaveConfig: # 后端配置
   # 2. 流水线模式（当第一个测速后端测完第一个节点，第二个后端才开始发送测速任务，以此类推）
   # 3. 串行模式（前一个后端全部测完后下一个才开始）
   speedScheduling: pipeline 
-  geoClustering: true # 是否开启拓扑结果的聚类排序，默认为true。开启后会将结果相同或相近的后端排列在一起，提高绘图时的单元格合并率，使图片更整洁。
   slaves: # 后端列表，注意是数组类型
     - type: miaospeed # 固定值，目前只这个支持
       id: "local" # 后端id
-      token: "Xwqg^flYQN" # 连接密码
+      token: "连接密码" # 连接密码
       address: "127.0.0.1:8765" # 后端地址
       path: "/miaospeed" # websocket的连接路径，只有路径正确才能正确连接，请填写复杂的路径，防止路径被爆破。可以有效避免miaospeed服务被网络爬虫扫描到.
       skipCertVerify: true # 跳过证书验证，如果你不知道在做什么，请写此默认值
       tls: true # 启用加密连接，如果你不知道在做什么，请写此默认值
-      mwss: false # 启用双向TLS WebSocket客户端证书认证，默认false，需注意必须同时tls=true，否则启动会报错
+      mtls: false # 启用双向TLS WebSocket客户端证书认证，默认false，需注意必须同时tls=true，否则启动会报错
       clientCertFile: "" # mwss=true时必填，客户端证书文件路径
       clientKeyFile: "" # mwss=true时可选，客户端私钥文件路径；证书文件已包含私钥时可留空
       caCertFile: "" # 可选，为当前后端添加额外信任的CA证书；这会附加在koipy自带可信根证书后面
@@ -732,6 +742,10 @@ slaveConfig: # 后端配置
       buildtoken: "MIAOKO4|580JxAo049R|GEnERAl|1X571R930|T0kEN" # 默认编译token  如果你不知道在做什么，请写此默认值
       comment: "本地MS后端" # 后端备注，显示在bot页面的
       hidden: false # 是否隐藏此后端
+      # 以下5项用于反向连接（msr-v1）：后端在 NAT 后面时，由后端主动访问 koipy。
+      # 启动后端时需要加 -connect，指向本机可被后端访问到的地址，例如：
+      #   miaospeed server -connect wss://your-koipy-host:8766/reverse -token "密码"
+      # 反向连接没有 IP 白名单，token 就是唯一的门禁，所以监听在公网时请务必开启 reverseTLS。
       reverse: false # 是否启用反向连接，默认false；开启后该后端不再需要address/path，也不需要能被koipy访问
       reverseListen: "" # 反向监听地址，格式 host:port，例如 "127.0.0.1:8766"；留空则用默认127.0.0.1:8766（只监听本机，后端不在本机时必须填 0.0.0.0 或本机可达的地址）。每个反向后端必须用独立端口，否则启动时按后端逐个报冲突
       reverseTLS: false # 反向监听是否启用TLS；开启后必须填 reverseCertFile，且证书要被后端主机信任（后端不会跳过证书校验）
@@ -766,12 +780,37 @@ rules:
 subconverter: # 订阅转换对接配置，可以把base64格式转换bot测试需要的Clash格式
   enable: true # 是否启用
   mode: substore # 可选 subconverter / substore / builtin，用于选择转换后端时自动推断端口，使用builtin代表用的内部自带的转换（实验性）
+  # subconverter 功能详情：https://github.com/tindy2013/subconverter
+  # sub-store 功能详情：https://github.com/sub-store-org/Sub-Store
+  # 本地内部转换器（实验性支持）：mode 填 builtin，不需要额外后端进程
   template:
     backend: "http://$Host:$Port/download/sub?target=$Target&url=$EncodedURL"
+    # sub-store 模板样例: "http://$Host:$Port/download/sub?target=$Target&url=$EncodedURL&fakeSub=true"
+    # 协议兼容性提示：
+    #   subconverter 对 anytls:// 等新协议可能直接丢弃（返回空 proxies）
+    #   sub-store 对 anytls:// 可用，建议 target=ClashMeta
+    # 占位符说明（推荐在 query 参数里使用 Encoded 版本）：
+    #   $URL / $EncodedURL: 原始订阅链接 / URL编码后的订阅链接
+    #   [强提醒] 当链接作为 query 参数值传递时（如 ...&url=XXX），请使用 $EncodedURL
+    #            若误用 $URL，内层链接中的 ? & # % + 等字符会破坏外层参数解析，导致链接截断或失效
+    #            示例：...&url=$EncodedURL  (推荐)
+    #            示例：...&url=$URL         (仅在你确认无特殊字符时才可用，不推荐)
+    #   $Content / $EncodedContent: 与 URL 同义，兼容部分后端(sub-store)参数名
+    #   $Host / $Port / $Scheme: 后端地址参数（来自 defaults）
+    #   $Target: 转换目标（来自 defaults.target）
+    #   $Mode: 当前 mode 值（subconverter、substore 或本地转换器模式）
+    #   $Key / $EncodedKey: 读取 defaults.<Key> 的原值/编码值，键名大小写不敏感
+    # 例如 defaults 里写 ua: clash-verge，可在模板里用 $UA 或 $EncodedUA
   defaults:
     host: 127.0.0.1
     port: 3000
     target: ClashMeta
+    # 可选：host/port/scheme 以及你自定义的任意键
+    # 默认值规则：
+    #   host 默认 127.0.0.1
+    #   port 默认 25500；如果模板包含 /download/sub，默认端口会推断为 3000
+    #   scheme 默认取 template.backend 的 scheme；模板没写 scheme 时回落到 http
+    #   target 默认 clash；若 mode=substore 或模板包含 /download/sub，默认 ClashMeta
 #callbacks: # http回调功能支持
 #  onMessage: http://127.0.0.1:8080/onMessage # 回调地址，bot收到消息时,会向此地址发送POST请求，使用方法请看文档
 #  onPreSend: http://127.0.0.1:8080/onPreSend # 回调地址，bot处理所有任务的前置动作后（比如选定后端、选定规则等），会向此地址发送POST请求，来完成一些操作，使用方法请看文档
@@ -780,6 +819,7 @@ translation: # 翻译语言包
   lang: zh-CN # 启用哪个语言包，填的值为下面resources配置的键，默认zh-CN
   resources: # 翻译包在哪加载
     zh-CN: ./resources/localization/zh-CN.yml # 键随便填，值填文件路径，文件内容格式为yaml，具体请看文档
+    en-us: ./resources/localization/en-us.yml
 log-level: INFO # 日志文件日志等级，共有以下日志等级： [DEBUG, INFO, WARNING, ERROR, CRITICAL, DISABLE]，越后的等级日志越严重，DISABLE会禁用日志文件，日志存放在logs目录下。控制台日志等级不受此配置影响，始终为DEBUG等级
 user: [] # 用户权限名单，不用自己设，推荐使用 /grant 指令添加用户权限
 ```
