@@ -171,10 +171,6 @@ case "$WEEKDAY_NUM" in
   7) WEEKDAY="星期日" ;; *) WEEKDAY="未知" ;;
 esac
 
-# CPU 内存与磁盘（与 Lite-agent 一致的口径）
-# 内存：htop 口径 used = MemTotal-MemFree-Cached-SReclaimable-Buffers+Shmem
-MEM_INFO=$(awk '/^MemTotal:/{total=$2} /^MemFree:/{free=$2} /^Buffers:/{buffers=$2} /^Cached:/{cached=$2} /^SReclaimable:/{sreclaimable=$2} /^Shmem:/{shmem=$2} END{diff=free+cached+sreclaimable+buffers; used=(total>=diff ? total-diff : total-free)+shmem; printf "%dM / %.2fG (%.2f%%)", used/1024+0.5, total/1048576, used*100/total}' /proc/meminfo)
-# 磁盘：所有物理分区按设备去重后相加，百分比为 used/total
 DISK_RAW=$(
     if command -v findmnt >/dev/null 2>&1; then
         findmnt -rn -o SOURCE,TARGET,FSTYPE,OPTIONS | while read -r src target fstype opts; do
