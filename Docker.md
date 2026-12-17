@@ -350,7 +350,7 @@ docker run -d \
 ```bash
 docker run -d \
   --name dockercopilot \
-  -v ~/dockercopilot/data:/data \
+  -v ~/dockercopilot:/data \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e secretKey=password \
   --restart=always \
