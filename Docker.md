@@ -401,22 +401,6 @@ bot:
   inviteBlacklistURL: [] # 邀请测试里禁止测试的URL链接远程更新地址，多个用逗号隔开。样例： https://raw.githubusercontent.com/koipy-org/koihub/master/proxypool_url.txt
   inviteBlacklistDomain: [] # 邀请测试里禁止测试包含的域名远程更新地址，多个用逗号隔开。样例：https://raw.githubusercontent.com/koipy-org/koihub/master/proxypool_domain.txt
   autoResetCommands: false # 是否自动重置bot指令，默认false。开启后，每次启动时会清除原来固定在TG前端的指令
-  commands: # bot的指令设置
-    # invite按钮说明：1. 当name为某个invite内置按钮名且enable=false时，会同时禁用对应指令和invite按钮
-    # 2. 当name为某个invite内置按钮名、enable=true且attachToInvite=false时，仅隐藏invite按钮
-    # 3. enable=true、attachToInvite=true时，非空text会修改按钮文本，rule可指定invite使用的测试规则
-    # invite内置按钮名称：['test', 'analyze', 'speed', 'full', 'ping', 'udptype', 'uspeed']，其中拓扑按钮使用analyze
-    - name: "ping" # 指令名称
-      title: "PING测试" # 绘图时任务标题
-      enable: true # 是否启用该指令， 默认true。未启用时，无法使用该指令。
-      rule: "ping" # 将该指令升级为测试指令，写对应的规则名，会读取你配置好的规则，读取不到则判定该指令为普通指令，而非测试指令。普通指令相当于 /help /version 这些，等于仅修改描述文本，而无实际测试功能
-      pin: true # 是否固定指令，固定指令后会始终显示在TG客户端的指令列表中，默认false
-      text: "" # 指令的提示文本，默认空时自动使用name的值
-      attachToInvite: true # 是否显示在invite按钮中，默认true；内置按钮设为false时仅隐藏按钮，不禁用对应指令
-    - name: "nf"
-      rule: "nf"
-      enable: true
-      pin: false # 不固定指令时，相当于隐藏指令，只有你自己知道
 image:
   cornerRadius: 24 # Set to zero for square corners.
   speedFormat: "byte/decimal" # 速度结果绘图格式，共有以下可用值： ["byte/binary", "byte/decimal", "bit/binary", "bit/decimal"] 具体解释请查看文档
